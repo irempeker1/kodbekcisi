@@ -1,0 +1,4 @@
+Klasor: . | Uyum Puani: 100/100
+Dosya: 3 | Toplam Satir: 82/100
+Sinif: 1 | try/except: 2
+Global: 0 | Docstringli dosya: 3

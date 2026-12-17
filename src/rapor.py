@@ -1,19 +1,23 @@
-"""Denetim sonuclarini bicimlendiren ve dosyaya kaydeden modul."""
+"""Denetim sonucunu metne ceviren ve dosyaya kaydeden modul."""
 import os
-def rapor_metni_olustur(klasor, sonuc, puan):
-    """Denetim verilerinden okunakli ozet raporu uretir."""
-    return "\n".join([
-        f"Klasor: {klasor} | Uyum Puani: {puan}/100",
-        f"Dosya: {sonuc['dosya']} | Toplam Satir: {sonuc['satir']}/100",
-        f"Sinif: {sonuc['sinif']} | try/except: {sonuc['hata']}",
-        f"Global: {sonuc['global']} | Docstringli dosya: {sonuc['doc']}",
-    ])
-def rapor_kaydet(metin, yol="data/denetim_raporu.txt"):
-    """Olusturulan raporu belirtilen metin dosyasina kaydeder."""
+
+
+def rapor_metni_olustur(yol, sonuc, puan, maks_satir=1000):
+    """Denetim sonuclarindan okunabilir bir ozet metni uretir."""
+    return (
+        f"Klasor: {yol} | Uyum Puani: {puan}/100\n"
+        f"Dosya: {sonuc['dosya']} | Toplam Satir: {sonuc['satir']}/{maks_satir}\n"
+        f"Sinif: {sonuc['sinif']} | try/except: {sonuc['try']}\n"
+        f"Global: {sonuc['global']} | Docstringli dosya: {sonuc['docstring']}"
+    )
+
+
+def rapor_kaydet(metin):
+    """Hazirlanan raporu data/denetim_raporu.txt dosyasina yazar."""
     try:
-        os.makedirs(os.path.dirname(yol), exist_ok=True)
-        with open(yol, "w", encoding="utf-8") as f:
+        os.makedirs("data", exist_ok=True)
+        with open("data/denetim_raporu.txt", "w", encoding="utf-8") as f:
             f.write(metin + "\n")
-        return True
+        return "Rapor data/denetim_raporu.txt dosyasina kaydedildi."
     except OSError:
-        return False
+        return "Rapor dosyaya kaydedilemedi."

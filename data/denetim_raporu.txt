@@ -1,4 +1,4 @@
-Klasor: . | Uyum Puani: 100/100
-Dosya: 3 | Toplam Satir: 82/100
-Sinif: 1 | try/except: 2
-Global: 0 | Docstringli dosya: 3
+Klasor: C:/Users/iremp/OneDrive/Desktop/kafe_siparis_projesi | Uyum Puani: 45/100
+Dosya: 1 | Toplam Satir: 28/1000
+Sinif: 1 | try/except: 0
+Global: 1 | Docstringli dosya: 1

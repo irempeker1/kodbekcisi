@@ -1,39 +1,62 @@
-"""Proje dosyalarini yonerge kurallarina gore denetleyen modul."""
+"""Proje dosyalarini tarayan ve kural puanini hesaplayan modul."""
 import os
-MAKS_SATIR = 100
+
+MAKS_SATIR = 1000
+
 
 class KodDenetleyici:
-    """Python projelerini satir ve yapi kurallarina gore inceler."""
-    def __init__(self, klasor):
-        """Denetlenecek klasor yolunu ve sayaclari baslatir."""
-        self.klasor = klasor
-        self.sonuc = {"dosya": 0, "satir": 0, "sinif": 0, "hata": 0, "global": 0, "doc": 0}
-    def dosya_incele(self, yol):
-        """Tek bir Python dosyasini okuyup kurallari sayar."""
+    """Python dosyalarini Programlama 1 kurallarina gore denetler."""
+
+    def __init__(self, klasor_yolu):
+        self.klasor_yolu = klasor_yolu
+        self.sonuc = {
+            "dosya": 0, "satir": 0, "sinif": 0,
+            "try": 0, "global": 0, "docstring": 0,
+        }
+
+    def dosya_incele(self, dosya_yolu):
+        """Tek bir .py dosyasini acar ve metrikleri sayar."""
         try:
-            with open(yol, "r", encoding="utf-8") as f:
-                satirlar = f.readlines()
+            with open(dosya_yolu, "r", encoding="utf-8") as dosya:
+                satirlar = dosya.readlines()
         except OSError:
             return
         self.sonuc["dosya"] += 1
         self.sonuc["satir"] += len(satirlar)
+        doc_var = False
         for s in satirlar:
             t = s.lstrip()
-            self.sonuc["sinif"] += 1 if t.startswith("class ") else 0
-            self.sonuc["hata"] += 1 if t.startswith("try:") else 0
-            self.sonuc["global"] += 1 if t.startswith("global ") else 0
-        self.sonuc["doc"] += 1 if '"""' in "".join(satirlar) else 0
+            if t.startswith("class "):
+                self.sonuc["sinif"] += 1
+            elif t.startswith(("try:", "except")):
+                self.sonuc["try"] += 1
+            elif t.startswith("global "):
+                self.sonuc["global"] += 1
+            if '"""' in t or "'''" in t:
+                doc_var = True
+        if doc_var:
+            self.sonuc["docstring"] += 1
+
     def tara(self):
         """Klasordeki tum .py dosyalarini tarar ve puani dondurur."""
-        for kok, _, dosyalar in os.walk(self.klasor):
+        for kok, _, dosyalar in os.walk(self.klasor_yolu):
             for ad in dosyalar:
                 if ad.endswith(".py"):
                     self.dosya_incele(os.path.join(kok, ad))
         return self.puan_hesapla()
+
     def puan_hesapla(self):
-        """Toplanan verilere gore 100 uzerinden uyum puani hesaplar."""
-        s = self.sonuc
-        puan = (25 if 0 < s["satir"] <= MAKS_SATIR else 0) + (20 if s["sinif"] >= 1 else 0)
-        puan += (20 if s["hata"] >= 1 else 0) + (15 if s["global"] == 0 else 0)
-        readme = os.path.isfile(os.path.join(self.klasor, "README.md"))
-        return puan + (20 if readme and s["doc"] == s["dosya"] and s["dosya"] > 0 else 0)
+        """Toplanan metriklere gore 100 uzerinden puan hesaplar."""
+        puan = 0
+        if 0 < self.sonuc["satir"] <= MAKS_SATIR:
+            puan += 25
+        if self.sonuc["sinif"] >= 1:
+            puan += 20
+        if self.sonuc["try"] >= 1:
+            puan += 20
+        if self.sonuc["global"] == 0:
+            puan += 15
+        readme = os.path.isfile(os.path.join(self.klasor_yolu, "README.md"))
+        if readme and self.sonuc["docstring"] >= 1:
+            puan += 20
+        return puan
